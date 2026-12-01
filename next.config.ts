@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  assetPrefix: "/lounge-assets",
+  async rewrites() {
+    return [{ source: "/lounge", destination: "/" }];
+  },
 };
 
 export default nextConfig;
