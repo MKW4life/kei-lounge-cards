@@ -6929,20 +6929,6 @@ label.summary-toggle span {
 }
 
 
-/* v2.1.7 compact editing hint */
-.compact-edit-note {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 1px solid rgba(124, 140, 255, .28);
-  border-radius: 10px;
-  background: rgba(124, 140, 255, .08);
-  color: #dce3ff;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.45;
-}
-
-
 /* v2.2.5 — compact elements keep their natural size, but anything outside
    the rounded card border is clipped to transparent. */
 .card-shell.compact-mode {

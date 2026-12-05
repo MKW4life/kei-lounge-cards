@@ -7,6 +7,7 @@ import ResultOpeningEffect from "@/components/ResultOpeningEffect";
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -2931,15 +2932,18 @@ export default function Home() {
             </div>
           </details>
 
-          <div className="design-section-label">{text("Player information", "プレイヤー情報")}</div>
-          {isCompactLayout && (
-            <div className="compact-edit-note">
-              {text(
-                "Compact layout is active. Position and size controls below now edit the compact layout only.",
-                "コンパクトモード中です。以下の位置・サイズ設定はコンパクト専用として保存されます。"
-              )}
-            </div>
-          )}
+          <div className="design-section-label">
+            {text("Player information", "プレイヤー情報")}
+            {isCompactLayout && (
+              <InlineHelp
+                label={text("About compact layout settings", "コンパクトモードの設定について")}
+                description={text(
+                  "The position and size controls below apply to the compact layout only.",
+                  "以下の位置・サイズ設定はコンパクト専用として保存されます。"
+                )}
+              />
+            )}
+          </div>
 
           <details className="design-group">
             <summary><span className="summary-copy"><span className="summary-title">{text("Display Name", "表示名")}</span></span><SummaryToggle label={text("Name", "名前")} checked={settings.showName} onChange={(v) => update("showName", v)} /></summary>
@@ -3332,6 +3336,40 @@ export default function Home() {
   );
 }
 
+
+function InlineHelp({ label, description }: { label: string; description: string }) {
+  const id = useId();
+  const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
+
+  useEffect(() => {
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") setMode("closed");
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, []);
+
+  function allowPreview() {
+    setMode((current) => current === "closed" ? "auto" : current);
+  }
+
+  return (
+    <span className="inline-help" data-mode={mode} onPointerEnter={allowPreview}>
+      <button
+        className="inline-help-button"
+        type="button"
+        aria-label={label}
+        aria-describedby={id}
+        onFocus={allowPreview}
+        onBlur={() => setMode("auto")}
+        onClick={() => setMode((current) => current === "open" ? "closed" : "open")}
+      >
+        ?
+      </button>
+      <span id={id} className="inline-help-content" role="tooltip">{description}</span>
+    </span>
+  );
+}
 
 function SummaryToggle(props: {
   label: string;

@@ -10,6 +10,10 @@
   --muted: #a1a1aa;
   --accent: #e4e4e7;
   --accent-2: #d4d4d8;
+  --control-bg: #18181b;
+  --control-hover-bg: #27272a;
+  --control-border: #39393f;
+  --control-glow: 0 10px 30px rgba(25, 211, 255, .2);
 }
 
 html:not(.obs-transparent),
@@ -52,46 +56,38 @@ body:not(.obs-transparent) {
   border-color: #39393f;
   color: #f4f4f5;
 }
-.builder-page :is(input, select, textarea):focus-visible,
-.builder-page button:focus-visible,
-.project-nav summary:focus-visible,
-.project-nav-menu a:focus-visible {
+.builder-page :is(input, select, textarea, button, summary, [role="button"], .open-link):focus-visible,
+.project-nav :is(summary, a):focus-visible {
   outline: 2px solid #f4f4f5;
   outline-offset: 2px;
 }
 .builder-page :is(input, select, textarea):focus {
   border-color: #71717a;
 }
-.builder-page button:not(.reset-button):not(:disabled),
-.builder-page .share-buttons button,
-.builder-page .load-settings-button,
-.builder-page .fetch-button-row button,
-.builder-page .top-page-actions button,
+.builder-page :is(button, [role="button"], .open-link):where(:not(.card-shell *)),
 .project-nav summary {
-  background: #222226 !important;
+  background: var(--selected-control-bg, var(--control-bg)) !important;
   color: #f4f4f5 !important;
-  border: 1px solid #3b3b42 !important;
-  box-shadow: none !important;
+  border: 1px solid var(--selected-control-border, var(--control-border)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+.builder-page :is(button, [role="button"], .open-link):where(:not(.card-shell *, :disabled, [aria-disabled="true"])):is(:hover, :focus-visible),
+.project-nav summary:is(:hover, :focus-visible) {
+  background: var(--selected-control-bg, var(--control-hover-bg)) !important;
   filter: none;
 }
-.builder-page button:not(.reset-button):not(:disabled):hover,
-.builder-page .share-buttons button:hover,
-.builder-page .load-settings-button:hover,
-.builder-page .fetch-button-row button:hover,
-.builder-page .top-page-actions button:hover,
-.project-nav summary:hover {
-  background: #303036 !important;
-  border-color: #52525b !important;
-  filter: none;
+.builder-page :is(button, [role="button"], .open-link, summary):where(:not(.card-shell *, :disabled, [aria-disabled="true"])):is(:hover, :focus-visible),
+.project-nav :is(summary, a):is(:hover, :focus-visible) {
+  box-shadow: var(--control-glow);
 }
-.builder-page .reset-button { background: #18181b; border-color: #39393f; color: #d4d4d8; }
-.builder-page .reset-button:hover { background: #27272a; }
+.builder-page .reset-button { color: #d4d4d8 !important; }
+.builder-page .open-link { border-radius: 10px; padding: 8px 12px; }
 .builder-page .preview-history-log {
   background: #18181b;
   border-color: #39393f;
   color: #a1a1aa;
 }
-.builder-page .open-link { color: #f4f4f5; }
 .builder-page .player-suggestion-menu {
   background: #18181b;
   border-color: #39393f;
@@ -100,18 +96,15 @@ body:not(.obs-transparent) {
 .builder-page .basic-settings-group > summary::after { color: #d4d4d8; }
 .builder-page .design-history-wrap { color: #a1a1aa; }
 
-.project-nav summary {
-  background: #18181b !important;
-  border-color: #39393f !important;
-  color: #f4f4f5 !important;
-  box-shadow: none;
-}
 .project-nav-menu {
   background: #141416;
   border-color: #39393f;
   box-shadow: 0 14px 36px rgba(0, 0, 0, .35);
 }
-.project-nav-menu a { color: #e4e4e7; }
+.project-nav-menu a {
+  color: #e4e4e7;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
 .project-nav-menu a:hover,
 .project-nav-menu a:focus-visible { background: #27272a; }
 
@@ -119,35 +112,6 @@ body:not(.obs-transparent) {
   .builder-page { padding-top: 24px; }
   .builder-page .panel { padding: 16px; }
 }
-/* Neutralize remaining accent buttons in Lounge Card builder */
-.builder-page button:not(.reset-button),
-.builder-page [role="button"]:not(.reset-button),
-.builder-page .panel button:not(.reset-button),
-.builder-page .preview-panel button:not(.reset-button),
-.builder-page .settings-panel button:not(.reset-button) {
-  background: #18181b !important;
-  background-image: none !important;
-  color: #f4f4f5 !important;
-  border: 1px solid #39393f !important;
-  box-shadow: none !important;
-}
-
-.builder-page button:not(.reset-button):hover,
-.builder-page [role="button"]:not(.reset-button):hover,
-.builder-page .panel button:not(.reset-button):hover,
-.builder-page .preview-panel button:not(.reset-button):hover,
-.builder-page .settings-panel button:not(.reset-button):hover {
-  background: #27272a !important;
-  background-image: none !important;
-  border-color: #52525b !important;
-}
-
-.builder-page button:not(.reset-button):focus-visible,
-.builder-page [role="button"]:not(.reset-button):focus-visible {
-  outline: 2px solid #f4f4f5 !important;
-  outline-offset: 2px;
-}
-
 /* Selected / active / pressed states */
 .builder-page button[aria-pressed="true"],
 .builder-page button[aria-expanded="true"],
@@ -155,8 +119,59 @@ body:not(.obs-transparent) {
 .builder-page .panel button[data-active="true"],
 .builder-page .panel button.selected,
 .builder-page .panel button[aria-current="true"] {
-  background: #303036 !important;
-  background-image: none !important;
-  border-color: #5a5a63 !important;
+  --selected-control-bg: #303036;
+  --selected-control-border: #5a5a63;
   color: #ffffff !important;
+}
+
+.builder-page .design-section-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.builder-page .inline-help-button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+}
+.inline-help-content {
+  position: absolute;
+  inset: 100% auto auto 0;
+  z-index: 3;
+  max-width: min(100%, 24rem);
+  padding: 9px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--control-bg);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  visibility: hidden;
+}
+.inline-help-content::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 auto;
+  height: 8px;
+}
+.inline-help[data-mode="open"] .inline-help-content,
+.inline-help:not([data-mode="closed"]):is(:hover, :focus-within) .inline-help-content {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builder-page :is(button, [role="button"], .open-link):where(:not(.card-shell *)),
+  .project-nav :is(summary, a) {
+    transition: none;
+  }
 }
