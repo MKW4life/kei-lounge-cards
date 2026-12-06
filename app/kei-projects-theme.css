@@ -14,6 +14,7 @@
   --control-hover-bg: #27272a;
   --control-border: #39393f;
   --control-glow: 0 10px 30px rgba(25, 211, 255, .2);
+  --checkbox-glow: 0 0 0 2px rgba(25, 211, 255, .24), 0 0 12px rgba(25, 211, 255, .32);
 }
 
 html:not(.obs-transparent),
@@ -48,15 +49,8 @@ body:not(.obs-transparent) {
   background: #202020;
   border-color: #383838;
 }
-.builder-page .design-group[open] > summary {
-  background: #232323;
-  border-color: #383838;
-}
-.builder-page .design-group > summary:hover,
-.builder-page .design-group[open] > summary:hover,
-.builder-page .basic-settings-group > summary:hover {
-  background: #2a2a2a;
-}
+.builder-page .design-group { overflow: visible; }
+.builder-page :is(.design-group, .basic-settings-group) > summary { border-radius: 12px; }
 .builder-page :is(.design-subtitle, .design-visibility-title, .design-section-label, .fetched-assets-panel > summary) {
   color: #e4e4e4;
 }
@@ -79,6 +73,13 @@ body:not(.obs-transparent) {
 }
 .builder-page .settings-panel input:is([type="checkbox"], [type="radio"]) {
   accent-color: #bfbfbf;
+}
+.builder-page input[type="checkbox"] {
+  transition: box-shadow 160ms ease;
+}
+.builder-page input[type="checkbox"]:enabled:is(:hover, :focus-visible, :active),
+.builder-page label:hover > input[type="checkbox"]:enabled {
+  box-shadow: var(--checkbox-glow);
 }
 .builder-page .obs-size-hint.is-compact {
   background: #202020;
@@ -103,11 +104,12 @@ body:not(.obs-transparent) {
   outline: 2px solid #f4f4f5;
   outline-offset: 2px;
 }
-.builder-page :is(input, select, textarea):not([type="color"], [type="range"]):focus {
+.builder-page :is(input, select, textarea):not([type="color"], [type="range"], [type="checkbox"]):focus {
   border-color: #71717a;
   box-shadow: 0 0 0 3px rgb(255 255 255 / 14%);
 }
 .builder-page :is(button, [role="button"], .open-link):where(:not(.card-shell *)),
+.builder-page :where(.basic-settings-group, .design-group) > summary,
 .project-nav summary {
   background: var(--selected-control-bg, var(--control-bg)) !important;
   color: #f4f4f5 !important;
@@ -116,6 +118,7 @@ body:not(.obs-transparent) {
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 .builder-page :is(button, [role="button"], .open-link):where(:not(.card-shell *, :disabled, [aria-disabled="true"])):is(:hover, :focus-visible),
+.builder-page :where(.basic-settings-group, .design-group) > summary:is(:hover, :focus-visible),
 .project-nav summary:is(:hover, :focus-visible) {
   background: var(--selected-control-bg, var(--control-hover-bg)) !important;
   filter: none;
@@ -124,7 +127,6 @@ body:not(.obs-transparent) {
 .project-nav :is(summary, a):is(:hover, :focus-visible) {
   box-shadow: var(--control-glow);
 }
-.builder-page .reset-button { color: #d4d4d8 !important; }
 .builder-page .open-link { border-radius: 10px; padding: 8px 12px; }
 .builder-page .preview-history-log {
   background: #18181b;
@@ -212,7 +214,8 @@ body:not(.obs-transparent) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .builder-page :is(button, [role="button"], .open-link):where(:not(.card-shell *)),
+  .builder-page :is(button, [role="button"], .open-link, input[type="checkbox"]):where(:not(.card-shell *)),
+  .builder-page :where(.basic-settings-group, .design-group) > summary,
   .project-nav :is(summary, a) {
     transition: none;
   }
