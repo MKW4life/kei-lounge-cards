@@ -15,6 +15,7 @@ export default function KeiProjectsNav() {
           <a href="/lounge">Kei Lounge Card</a>
           <a href={projectsBase + "/music"}>Kei BRSTM Hub</a>
           <a href={projectsBase + "/table"}>Table Overlay</a>
+          <a href={projectsBase + "/anime/"}>アニメ評価</a>
         </div>
       </details>
     </nav>

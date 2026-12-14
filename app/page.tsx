@@ -288,6 +288,13 @@ function safeJsonParse<T>(source: string): T | null {
   }
 }
 
+const palettes = [
+  { name: "Lagoon", left: "#06131c", right: "#007588", light: "#73f6ff" },
+  { name: "Ember", left: "#190d12", right: "#ac412a", light: "#ff9771" },
+  { name: "Circuit", left: "#0b150e", right: "#426321", light: "#c8ff83" },
+  { name: "Carbon", left: "#0b0b0d", right: "#51535b", light: "#ffffff" },
+];
+
 const defaultSettings: Settings = {
   loungeName: "",
   displayName: "Your Name",
@@ -2691,12 +2698,26 @@ export default function Home() {
     }
   }, [applyDesignText, text]);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const cardWidth = settings.layoutMode === "COMPACT" ? 380 : 650;
+    const observer = new ResizeObserver(([entry]) => {
+      const scale = Math.max(0, Math.min(1, (entry.contentRect.width - 18) / cardWidth));
+      stage.style.setProperty("--preview-scale", String(scale));
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [settings.layoutMode]);
+
   const importSettings = () => {
     applyDesignText(importSettingsText);
   };
 
   return (
     <main className="builder-page">
+      <header className="studioHeader">
       <KeiProjectsNav />
 
       <div className="top-page-actions">
@@ -2717,9 +2738,11 @@ export default function Home() {
         </button>
       </div>
 
+      </header>
       <section className="hero">
+        <div className="studioKicker">CARD STUDIO</div>
         <h1>
-          Kei <span>Lounge Cards</span>
+          Kei <span>Lounge Card</span>
         </h1>
       </section>
 
@@ -3120,7 +3143,7 @@ export default function Home() {
         <section className="panel preview-panel">
           <h2>{text("Live preview", "ライブプレビュー")}</h2>
 
-          <div className={`preview-stage ${settings.layoutMode === "COMPACT" ? "compact-preview-stage" : ""}`}>
+          <div ref={stageRef} className={`preview-stage ${settings.layoutMode === "COMPACT" ? "compact-preview-stage" : ""}`}>
             <Card
               settings={settings}
               effect={previewEffect}
@@ -3134,6 +3157,23 @@ export default function Home() {
             />
           </div>
 
+          <div className="studioPalettes" role="group" aria-label={text("Card colors", "カードの配色")}>
+            {palettes.map(({ name, left, right, light }) => (
+              <button type="button" key={name}
+                aria-pressed={settings.showCardBackground && settings.cardBgGradientEnabled &&
+                  settings.cardBgLeft === left && settings.cardBgRight === right && settings.flowColor === light}
+                onClick={() => applySettingsWithHistory(prev => ({
+                  ...prev, cardBgLeft: left, cardBgRight: right, showCardBackground: true,
+                  cardBgGradientEnabled: true, cardBgOpacity: 92, cardBgGradientBalance: 50,
+                  cardBackgroundTransparency: 0, borderColor: right, flowColor: light,
+                }))}>
+                <span aria-hidden="true" style={{background: 'linear-gradient(110deg,' + left + ',' + right + ')', borderColor: light}}>
+                  <b>Kei</b><b>RT</b>
+                </span>
+                {name}
+              </button>
+            ))}
+          </div>
           <div className="preview-action-row">
             <div className="animation-buttons">
               <button type="button" onClick={() => triggerPreviewEffect("rank-up")}>
