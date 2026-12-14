@@ -1329,7 +1329,8 @@ function getPreviewRank(
   effect: PreviewEffect,
   rankOrder: RankEntry[]
 ): PreviewRank {
-  const currentText = cleanRankText(rankText || "MKW Lounge");
+  const demoRank = effect === "rank-up" ? "Iron" : effect === "rank-down" ? "Copper" : "MKW Lounge";
+  const currentText = cleanRankText(rankText || demoRank);
   const currentRank = splitRankText(currentText);
 
   if (effect !== "rank-up" && effect !== "rank-down") {
