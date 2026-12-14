@@ -84,6 +84,7 @@ type InitialCardSettings = {
   ratingEffectColor: string;
   rankEffectStyle: RankEffectStyle;
   ratingSwitchEffectStyle: RatingSwitchEffectStyle;
+  rateStyle: "SPLIT" | "TICKER" | "OFF";
   resultEffectStyle: ResultEffectStyle;
   labelIndependentColors: boolean;
   eventsUseMainColor: boolean;
@@ -251,7 +252,7 @@ type PlayerApiResponse = {
   totalEvents?: number;
   rankText: string;
   emblemUrl: string;
-  rankNumber: number | null;
+  division?: string;
 };
 
 type DisplayState = {
@@ -509,8 +510,8 @@ export default function CardClient({
 
   const lastMmrRef = useRef<number | null>(null);
   const lastLrRef = useRef<number | null>(null);
-  const lastRankRef = useRef<number | null>(null);
-  const lastRankTextRef = useRef<string>("");
+  const lastDivision = useRef(-1);
+  const openingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const effectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -626,6 +627,7 @@ export default function CardClient({
   }, [initial.ratingMode, initial.ratingSwitchSeconds]);
 
   function clearEffectTimers() {
+    if (openingTimer.current) clearTimeout(openingTimer.current);
     if (effectTimerRef.current) {
       clearTimeout(effectTimerRef.current);
     }
@@ -645,7 +647,7 @@ export default function CardClient({
     setEffect(null);
     setScoreAnimationToken((prev) => prev + 1);
 
-    window.setTimeout(() => {
+    openingTimer.current = setTimeout(() => {
       setEffect({
         kind,
         phase: "change",
@@ -668,7 +670,7 @@ export default function CardClient({
 
     setEffect(null);
 
-    window.setTimeout(() => {
+    openingTimer.current = setTimeout(() => {
       setEffect({
         kind,
         phase: "change",
@@ -705,7 +707,7 @@ export default function CardClient({
     setEffect(null);
     setScoreAnimationToken((prev) => prev + 1);
 
-    window.setTimeout(() => {
+    openingTimer.current = setTimeout(() => {
       setEffect({
         kind: rateKind,
         phase: "change",
@@ -760,109 +762,34 @@ export default function CardClient({
 
         const nextMmr = data.currentMmr;
         const nextLr = data.currentLr;
-        const nextRank = data.rankNumber;
-
+        // Both ladders use this order. CT skips Pearl. The leaderboard position
+        // and the Low/Mid/High class are not changes of division.
+        const divisions = ["iron", "copper", "bronze", "silver", "gold", "platinum",
+          "emerald", "ruby", "diamond", "pearl", "master", "grandmaster"];
+        const nextDivision = divisions.indexOf(normalizeRankText(data.division ?? splitRankText(data.rankText).division));
         if (!firstFetchRef.current) {
-          const previousMmr = lastMmrRef.current;
-          const previousLr = lastLrRef.current;
-          const previousRank = lastRankRef.current;
-          const previousRankText = lastRankTextRef.current;
-
-          const nextRankText = cleanRankText(data.rankText || "NEW RANK");
-          const nextRankIcon = data.emblemUrl || "";
-
-          const rankNumberChanged =
-            nextRank !== null &&
-            previousRank !== null &&
-            nextRank !== previousRank;
-
-          const rankTextChanged =
-            Boolean(previousRankText) &&
-            Boolean(nextRankText) &&
-            normalizeRankText(previousRankText) !== normalizeRankText(nextRankText);
-
-          const rankChanged = rankNumberChanged || rankTextChanged;
-
-          const mmrDiff = previousMmr !== null ? nextMmr - previousMmr : 0;
-          const lrDiff = previousLr !== null ? nextLr - previousLr : 0;
-
-          if (rankChanged) {
-            const rankKind: "rank-up" | "rank-down" = rankNumberChanged
-              ? nextRank !== null && previousRank !== null && nextRank < previousRank
-                ? "rank-up"
-                : "rank-down"
-              : mmrDiff > 0 || lrDiff > 0
-                ? "rank-up"
-                : "rank-down";
-
-            const ratingForEffect =
-              initial.ratingMode === "SWITCH"
-                ? activeRatingRef.current
-                : initial.ratingMode;
-
-            let rateText = "";
-            let rateKind: "win" | "loss" = "win";
-
-            if (ratingForEffect === "LR" && lrDiff !== 0) {
-              rateText = `${lrDiff > 0 ? "+" : ""}${lrDiff} LR`;
-              rateKind = lrDiff > 0 ? "win" : "loss";
-            } else if (mmrDiff !== 0) {
-              rateText = `${mmrDiff > 0 ? "+" : ""}${mmrDiff} MMR`;
-              rateKind = mmrDiff > 0 ? "win" : "loss";
-            } else if (lrDiff !== 0) {
-              rateText = `${lrDiff > 0 ? "+" : ""}${lrDiff} LR`;
-              rateKind = lrDiff > 0 ? "win" : "loss";
-            }
-
-            if (rateText) {
-              triggerRateThenRankEffect(
-                rateKind,
-                rateText,
-                rankKind,
-                nextRankText,
-                nextRankIcon
-              );
-            } else {
-              triggerRankEffect(
-                rankKind,
-                rankKind === "rank-up" ? "RANK UP" : "RANK DOWN",
-                nextRankText,
-                nextRankIcon
-              );
-            }
-          } else {
-            const ratingForEffect =
-              initial.ratingMode === "SWITCH"
-                ? activeRatingRef.current
-                : initial.ratingMode;
-
-            if (ratingForEffect === "LR") {
-              if (previousLr !== null && nextLr !== previousLr) {
-                const diff = nextLr - previousLr;
-
-                triggerRateEffect(
-                  diff > 0 ? "win" : "loss",
-                  `${diff > 0 ? "+" : ""}${diff} LR`
-                );
-              }
-            } else {
-              if (previousMmr !== null && nextMmr !== previousMmr) {
-                const diff = nextMmr - previousMmr;
-
-                triggerRateEffect(
-                  diff > 0 ? "win" : "loss",
-                  `${diff > 0 ? "+" : ""}${diff} MMR`
-                );
-              }
-            }
+          const mmr = nextMmr - (lastMmrRef.current ?? nextMmr);
+          const lr = nextLr - (lastLrRef.current ?? nextLr);
+          const rating = initial.ratingMode === "SWITCH" ? activeRatingRef.current : initial.ratingMode;
+          const unit = rating === "LR" ? (lr ? "LR" : "MMR") : (mmr ? "MMR" : "LR");
+          const diff = unit === "LR" ? lr : mmr;
+          const kind = diff > 0 ? "win" : "loss";
+          const delta = (diff > 0 ? "+" : "") + diff + " " + unit;
+          if (lastDivision.current >= 0 && nextDivision >= 0 && nextDivision !== lastDivision.current) {
+            const direction = nextDivision > lastDivision.current ? "rank-up" : "rank-down";
+            const title = cleanRankText(data.rankText || data.division || "");
+            const icon = data.emblemUrl || "";
+            if (diff) triggerRateThenRankEffect(kind, delta, direction, title, icon);
+            else triggerRankEffect(direction, direction === "rank-up" ? "RANK UP" : "RANK DOWN", title, icon);
+          } else if (diff) {
+            triggerRateEffect(kind, delta);
           }
         }
 
         firstFetchRef.current = false;
         lastMmrRef.current = nextMmr;
         lastLrRef.current = nextLr;
-        lastRankRef.current = nextRank;
-        lastRankTextRef.current = cleanRankText(data.rankText || initial.rank);
+        if (nextDivision >= 0) lastDivision.current = nextDivision;
 
         const nextDisplay: Omit<DisplayState, "events"> = {
           name: initial.name,
@@ -1169,7 +1096,7 @@ export default function CardClient({
         {effect &&
           effect.phase === "change" &&
           (effect.kind === "win" || effect.kind === "loss") && (
-            <ResultOpeningEffect kind={effect.kind} style={initial.resultEffectStyle} />
+            <ResultOpeningEffect kind={effect.kind} style={initial.resultEffectStyle} rateStyle={initial.rateStyle} delta={effect.text} />
           )}
 
         {initial.showRate && (

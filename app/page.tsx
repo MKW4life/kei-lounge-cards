@@ -103,6 +103,7 @@ type Settings = {
   ratingEffectColor: string;
   rankEffectStyle: RankEffectStyle;
   ratingSwitchEffectStyle: RatingSwitchEffectStyle;
+  rateStyle: "SPLIT" | "TICKER" | "OFF";
   resultEffectStyle: ResultEffectStyle;
   labelIndependentColors: boolean;
   eventsFormat: EventFormat;
@@ -326,6 +327,7 @@ const defaultSettings: Settings = {
   ratingEffectColor: "#ffffff",
   rankEffectStyle: "CLASSIC",
   ratingSwitchEffectStyle: "WAVE",
+  rateStyle: "SPLIT",
   resultEffectStyle: "DEFAULT",
   labelIndependentColors: false,
   eventsFormat: "EVENTS",
@@ -629,6 +631,7 @@ const designSettingKeys: Array<keyof Settings> = [
   "backgroundImageTransparency",
   "cardBackgroundTransparency",
   "rankTextFormat",
+  "rateStyle",
 ];
 
 
@@ -851,6 +854,7 @@ function decodeDesignValue(key: keyof Settings, token: string) {
         : defaultValue) as never;
     }
 
+    if (key === "rateStyle") return (["SPLIT","TICKER","OFF"].includes(decoded) ? decoded : defaultValue) as never;
     if (key === "resultEffectStyle") {
       return (["DEFAULT", "THROTTLE", "SKY", "REINCARNATION", "STARSTRUCK", "NEONRUSH", "SHOCKWAVE", "CARDS"].includes(
         decoded.toUpperCase()
@@ -1482,6 +1486,7 @@ const SETTING_LABELS: Partial<Record<keyof Settings, { en: string; jp: string }>
   ratingEffectColor: { en: "Effect color", jp: "エフェクト色" },
   rankEffectStyle: { en: "Rank effect", jp: "ランク演出" },
   ratingSwitchEffectStyle: { en: "MMR / LR switch effect", jp: "MMR / LR切替演出" },
+  rateStyle: { en: "Rating change", jp: "レート増減演出" },
   resultEffectStyle: { en: "Win / Loss opening effect", jp: "勝利 / 敗北 前半演出" },
   labelIndependentColors: { en: "Track / Rating colors", jp: "Track / Rating色" },
   tagTextTopColor: { en: "Track top color", jp: "Track上色" },
@@ -1683,6 +1688,7 @@ export default function Home() {
   );
 
 
+  const startTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewEffectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewRankTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewRevealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1872,7 +1878,8 @@ export default function Home() {
 
   useEffect(() => {
     return () => {
-      if (previewEffectTimer.current) {
+      if (startTimer.current) clearTimeout(startTimer.current);
+    if (previewEffectTimer.current) {
         clearTimeout(previewEffectTimer.current);
       }
 
@@ -2306,6 +2313,7 @@ export default function Home() {
   }, [fetchPlayerData, settings.loungeName, settings.mode]);
 
   function clearPreviewTimers() {
+    if (startTimer.current) clearTimeout(startTimer.current);
     if (previewEffectTimer.current) {
       clearTimeout(previewEffectTimer.current);
     }
@@ -2333,7 +2341,7 @@ export default function Home() {
       effect === "rank-up" ? "win" : effect === "rank-down" ? "loss" : effect;
     const scoreDiff = scoreEffect === "win" ? 100 : -100;
 
-    window.setTimeout(() => {
+    startTimer.current = setTimeout(() => {
       setPreviewEffect(scoreEffect);
 
       if (scoreEffect === "win" || scoreEffect === "loss") {
@@ -2355,10 +2363,10 @@ export default function Home() {
       // After the announcement has been readable, start the selected reveal.
       previewRevealTimer.current = setTimeout(() => {
         setPreviewRankRevealVisible(true);
-      }, 4000);
+      }, 4100);
     }
 
-    const duration = isRankEffect ? 7100 : 1800;
+    const duration = isRankEffect ? 7200 : 1800;
 
     previewEffectTimer.current = setTimeout(() => {
       setPreviewEffect(null);
@@ -2405,6 +2413,7 @@ export default function Home() {
     params.set("effectColor", (settings.ratingEffectColor ?? "#ff3030").replace("#", ""));
     params.set("rankEffect", settings.rankEffectStyle);
     params.set("switchEffect", settings.ratingSwitchEffectStyle);
+    params.set("rateStyle", settings.rateStyle);
     params.set("resultEffect", settings.resultEffectStyle);
     params.set("labelIndependent", "0");
     params.set("eventMain", settings.eventsUseMainColor ? "1" : "0");
@@ -3132,6 +3141,13 @@ export default function Home() {
                   <option value="CARDS">{text("Playing Cards", "トランプカスケード")}</option>
                 </select>
               </label>
+              <label>{text("Rating change", "レート増減演出")}
+                <select value={settings.rateStyle} onChange={e => update("rateStyle", e.target.value as Settings["rateStyle"])}>
+                  <option value="SPLIT">{text("Split · + / −", "スプリット（増減値）")}</option>
+                  <option value="TICKER">{text("Ticker", "メータースライド")}</option>
+                  <option value="OFF">{text("Opening only", "前半演出のみ")}</option>
+                </select>
+              </label>
               <div className="design-subtitle">{text("Rank change effect", "ランク変動演出")}</div><label>{text("Rank Up / Down style", "Rank Up / Down演出")}<select value={settings.rankEffectStyle} onChange={(e) => update("rankEffectStyle", e.target.value as RankEffectStyle)}><option value="CLASSIC">{text("Classic reveal", "クラシック")}</option><option value="FLASH">{text("Light flash", "ライトフラッシュ")}</option><option value="SLIDE">{text("Side slide", "サイドスライド")}</option><option value="BURST">{text("Energy burst", "エナジーバースト")}</option><option value="STARLIGHT">{text("Starlight", "スターライト")}</option><option value="METEOR">{text("Meteor shower", "流星群")}</option><option value="CHROME">{text("Chrome reveal", "クローム・リビール")}</option><option value="AURORA">{text("Aurora sweep", "オーロラスイープ")}</option></select></label>
               <div className="design-subtitle">{text("MMR / LR switch effect", "MMR / LR切替演出")}</div><label>{text("Switch style", "切替演出")}<select value={settings.ratingSwitchEffectStyle} onChange={(e) => update("ratingSwitchEffectStyle", e.target.value as RatingSwitchEffectStyle)}><option value="WAVE">{text("Wave", "ウェーブ")}</option><option value="FADE">{text("Soft fade", "ソフトフェード")}</option><option value="SLIDE">{text("Slide in", "スライドイン")}</option><option value="PULSE">{text("Pulse", "パルス")}</option><option value="SWEEP">{text("Light sweep", "ライトスイープ")}</option><option value="GLITCH">{text("Digital glitch", "デジタルグリッチ")}</option><option value="SCAN">{text("Scanline", "スキャンライン")}</option></select></label>
               <div className="design-subtitle">{text("Effect color", "エフェクト色")}</div><div className="two-col"><label>{text("Effect color", "エフェクト色")}<input type="color" value={settings.ratingEffectColor} disabled={settings.ratingEffectUseMainColor} onChange={(e) => update("ratingEffectColor", e.target.value)} /></label><label className="checkbox-label"><input type="checkbox" checked={settings.ratingEffectUseMainColor} onChange={(e) => update("ratingEffectUseMainColor", e.target.checked)} />{text("Use border color", "枠線色を使用")}</label></div>
@@ -3176,12 +3192,14 @@ export default function Home() {
           </div>
           <div className="preview-action-row">
             <div className="animation-buttons">
+              <button type="button" onClick={() => triggerPreviewEffect("win")}>{text("Rate +", "レート増")}</button>
+              <button type="button" onClick={() => triggerPreviewEffect("loss")}>{text("Rate −", "レート減")}</button>
               <button type="button" onClick={() => triggerPreviewEffect("rank-up")}>
-                {text("Win", "勝利")}
+                Rank Up
               </button>
 
               <button type="button" onClick={() => triggerPreviewEffect("rank-down")}>
-                {text("Loss", "敗北")}
+                Rank Down
               </button>
               <button type="button" onClick={() => {
                 setPreviewActiveRating(prev => prev === "MMR" ? "LR" : "MMR");
@@ -3896,7 +3914,7 @@ function Card({
       )}
 
       {(effect === "win" || effect === "loss") && (
-        <ResultOpeningEffect kind={effect} style={settings.resultEffectStyle} />
+        <ResultOpeningEffect kind={effect} style={settings.resultEffectStyle} rateStyle={settings.rateStyle} delta={(effect === "win" ? "+100 " : "-100 ") + activeRating} />
       )}
 
       {settings.showRate && (

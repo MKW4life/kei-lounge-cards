@@ -210,6 +210,8 @@ export default async function CardPage({
     ratingSwitchEffectStyle: ratingSwitchEffectStyle(
       getValue(params, "switchEffect", "WAVE")
     ),
+    rateStyle: (getValue(params, "rateStyle", "SPLIT") === "OFF" ? "OFF" :
+      getValue(params, "rateStyle", "SPLIT") === "TICKER" ? "TICKER" : "SPLIT") as "SPLIT" | "OFF" | "TICKER",
     resultEffectStyle: resultEffectStyle(
       getValue(params, "resultEffect", "DEFAULT")
     ),

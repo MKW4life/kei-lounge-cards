@@ -17,7 +17,7 @@ async function harness({auto=true}={}){
  const Page=loadTs('../app/card/page.tsx',{require:name=>name==='./CardClient'?{__esModule:true,default:()=>null}:require(name)});
  const initial=(await Page({searchParams:Promise.resolve({lounge:'frozen',events:'999',vevents:'1',auto:auto?'1':'0',refresh:'15'})})).props.initial;
  let stateIndex=0,refIndex=0,effects=[];
- const states=[],refs=[],intervals=[],responses=[];
+ const states=[],refs=[],intervals=[],responses=[],timers=new Map();
  const hooks={
   useState(value){const i=stateIndex++;if(!(i in states))states[i]=value;return [states[i],next=>{states[i]=typeof next==='function'?next(states[i]):next;}];},
   useRef(value){const i=refIndex++;return refs[i]??(refs[i]={current:value});},
@@ -26,7 +26,7 @@ async function harness({auto=true}={}){
  const Card=loadTs('../app/card/CardClient.tsx',{
   require:name=>name==='react'?hooks:name.startsWith('@/components/')?{__esModule:true,default:()=>null}:require(name),
   fetch:async()=>{const value=responses.shift();if(value instanceof Error)throw value;return {ok:value?.ok!==false,json:async()=>value};},
-  setInterval:fn=>{intervals.push(fn);return intervals.length;},clearInterval(){},clearTimeout(){},
+  window:{Image:class{set src(value){this.onload()}},setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms;}},setTimeout:(fn,ms)=>{timers.set(ms,fn);return ms;},setInterval:fn=>{intervals.push(fn);return intervals.length;},clearInterval(){},clearTimeout(){},
  });
  const render=()=>{stateIndex=0;refIndex=0;effects=[];return Card({initial});};
  function eventText(node){
@@ -37,7 +37,7 @@ async function harness({auto=true}={}){
  const initialText=eventText(render());
  const live=effects.find(e=>e.deps?.length===1&&e.deps[0]===initial);
  const response=totalEvents=>({currentMmr:100,currentLr:200,rankNumber:null,rankText:'',emblemUrl:'',totalEvents});
- return {initialText,response,text:()=>eventText(render()),start(value){responses.push(value);return live.run();},async tick(value){responses.push(value);intervals[0]();await new Promise(setImmediate);},async flush(){await new Promise(setImmediate);},intervals};
+ return {timers,states,initialText,response,text:()=>eventText(render()),start(value){responses.push(value);return live.run();},async tick(value){responses.push(value);intervals[0]();await new Promise(setImmediate);},async flush(){await new Promise(setImmediate);},intervals};
 }
 
 test('OBS Events update with the initial rating fetch and every poll even if ratings are unchanged',async()=>{
@@ -55,4 +55,17 @@ test('zero Events is valid; missing, invalid and failed responses preserve the l
 test('manual cards keep URL Events and do not start live polling',async()=>{
  const h=await harness({auto:false});h.start(h.response(31));await h.flush();
  assert.equal(h.text(),'999 Events');assert.equal(h.intervals.length,0);
+});
+
+test('Leaderboard movements and classes never trigger rank announcements', async()=>{
+ const h=await harness();
+ const player=(division,rankNumber,currentMmr,level)=>({...h.response(30),division,rankText:division+' / '+level,rankNumber,currentMmr});
+ h.start(player('Iron',520,100,'Low'));await h.flush();
+ await h.tick(player('Iron',410,100,'High'));assert.equal(h.timers.has(20),false);
+ await h.tick(player('Iron',405,140,'High'));h.timers.get(20)();
+ assert.ok(h.states.some(s=>s?.kind==='win'&&s.text==='+40 MMR'));assert.equal(h.timers.has(1700),false);
+ await h.tick(player('Copper',490,170,'Low'));h.timers.get(1700)();
+ assert.ok(h.states.some(s=>s?.kind==='rank-up'));
+ await h.tick(player('Iron',250,130,'High'));h.timers.get(1700)();
+ assert.ok(h.states.some(s=>s?.kind==='rank-down'));
 });
