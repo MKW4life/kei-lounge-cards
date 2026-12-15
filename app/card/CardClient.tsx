@@ -657,7 +657,7 @@ export default function CardClient({
 
     effectTimerRef.current = setTimeout(() => {
       setEffect(null);
-    }, 1800);
+    }, (initial.rateStyle === "OFF" ? 1800 : 3600));
   }
 
   function triggerRankEffect(
@@ -723,7 +723,7 @@ export default function CardClient({
         rankText,
         rankIcon,
       });
-    }, 1700);
+    }, (initial.rateStyle === "OFF" ? 1700 : 3500));
 
     revealTimerRef.current = setTimeout(() => {
       setEffect({
@@ -733,11 +733,11 @@ export default function CardClient({
         rankText: rankText || "NEW RANK",
         rankIcon,
       });
-    }, 4100);
+    }, (initial.rateStyle === "OFF" ? 4100 : 5900));
 
     effectTimerRef.current = setTimeout(() => {
       setEffect(null);
-    }, 7200);
+    }, (initial.rateStyle === "OFF" ? 7200 : 9000));
   }
 
   useEffect(() => {

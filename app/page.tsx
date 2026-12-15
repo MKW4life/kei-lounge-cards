@@ -2359,15 +2359,15 @@ export default function Home() {
       previewRankTimer.current = setTimeout(() => {
         setPreviewEffect(effect);
         setPreviewRankRevealVisible(false);
-      }, 1700);
+      }, (settings.rateStyle === "OFF" ? 1700 : 3500));
 
       // After the announcement has been readable, start the selected reveal.
       previewRevealTimer.current = setTimeout(() => {
         setPreviewRankRevealVisible(true);
-      }, 4100);
+      }, (settings.rateStyle === "OFF" ? 4100 : 5900));
     }
 
-    const duration = isRankEffect ? 7200 : 1800;
+    const duration = isRankEffect ? (settings.rateStyle === "OFF" ? 7200 : 9000) : (settings.rateStyle === "OFF" ? 1800 : 3600);
 
     previewEffectTimer.current = setTimeout(() => {
       setPreviewEffect(null);

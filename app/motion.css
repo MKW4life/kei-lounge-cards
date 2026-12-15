@@ -22,9 +22,9 @@
 .ride-CARDS i:nth-child(2n) {color:#cb223b}
 .ride-CARDS .ride-title,.ride-STARSTRUCK .ride-title {background:#080913df;border-radius:40px;padding:8px 22px}
 .ride-SHOCKWAVE i {width:140px;height:140px;top:50%;left:50%;border:4px solid var(--signal);box-shadow:0 0 12px var(--signal);border-radius:50%;background:none;animation:ride-ring .99s ease-out calc(var(--i)*.18s) both}
-.ride-delta {z-index:1002; animation:ride-stage 1s .67s both; background:linear-gradient(110deg,#090b16,#101720 45%,#080b0f)}
-.ride-delta strong {font:bold italic 47px Arial;color:var(--signal);animation:ride-lock .86s .72s both;z-index:1}
-.ride-delta::before,.ride-delta::after {content:"";position:absolute;inset:0 77% 0 -5%;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--signal) 0 10px,transparent 10px 19px);animation:ride-split .98s .68s both}
+.ride-delta {z-index:1002; animation:ride-hold 2.8s .67s both; background:linear-gradient(110deg,#090b16,#101720 45%,#080b0f)}
+.ride-delta strong {font:bold italic 47px Arial;color:var(--signal);animation:ride-read 2.72s .72s both;z-index:1}
+.ride-delta::before,.ride-delta::after {content:"";position:absolute;inset:0 77% 0 -5%;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--signal) 0 10px,transparent 10px 19px);animation:ride-split 2.75s .68s both}
 .ride-delta::after {inset:0 -5% 0 77%;--from:100%}
 .ride-TICKER::before,.ride-TICKER::after {inset:13% 8% auto; height:12%;background:repeating-linear-gradient(90deg,var(--signal) 0 3px,transparent 3px 10px);animation:ride-meter .88s .7s both;transform-origin:left}
 .ride-TICKER::after {top:auto;bottom:13%;transform-origin:right}
@@ -36,7 +36,9 @@
 @keyframes ride-orbit {0%{transform:translate(-120px,50px) rotate(-45deg)}46%{transform:translate(175px,-20px) rotate(var(--tilt))}100%{transform:translate(730px,15px) rotate(100deg)}}
 @keyframes ride-ring {from{opacity:1;transform:translate(-50%,-50%) scale(.2)}to{opacity:0;transform:translate(-50%,-50%) scale(4.6)}}
 @keyframes ride-lock {0%{opacity:0;transform:translateY(30px) scale(.84)}24%{opacity:1;transform:translateY(0) scale(1.04)}44%,83%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
-@keyframes ride-split {0%,100%{transform:translateX(var(--from,-100%)) skew(-22deg)}35%,73%{transform:skew(-22deg)}}
+@keyframes ride-split {0%,100%{transform:translateX(var(--from,-100%)) skew(-22deg)}13%,90%{transform:skew(-22deg)}}
+@keyframes ride-hold {0%,100%{opacity:0}6%,94%{opacity:1}}
+@keyframes ride-read {0%{opacity:0;transform:translateY(16px)}10%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
 @keyframes ride-meter {from{transform:scaleX(.02)}to{transform:scaleX(1)}}
 
 .card-shell .effect-burst.rank-announcement {
@@ -55,23 +57,30 @@
 .card-shell .rank-reveal::before {
   inset:0; animation:none; filter:none; opacity:1; background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--signal) 42%,#131926),transparent 75%)!important;
 }
-.card-shell .rank-reveal::after {content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(110deg,transparent 33%,#ffffff40,transparent 64%);animation:ride-flow-wide 1.8s ease-out both;filter:none}
+.card-shell .rank-reveal::after {opacity:1;transform:none;width:auto;height:auto;content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(110deg,transparent 33%,#ffffff40,transparent 64%);animation:ride-flow-wide 1.8s ease-out both;filter:none}
 .card-shell .rank-reveal .rank-reveal-text,.card-shell .rank-reveal .rank-reveal-label,.card-shell .rank-reveal .rank-reveal-bg {filter:none!important; animation:rise-in .54s cubic-bezier(.16,.86,.23,1) both}
 .card-shell .rank-reveal .rank-reveal-text {background:#080d16ec!important;color:#fff!important;-webkit-text-fill-color:white;max-width:96%;overflow:hidden;text-overflow:ellipsis;animation-delay:.14s;translate:0 -50%}
 .card-shell .rank-reveal .rank-reveal-label {animation-delay:.06s}
 .card-shell .rank-reveal .rank-reveal-bg {opacity:.65;animation:ride-emblem 2.95s ease-out both}
 .card-shell .rank-reveal-style-slide {--entry:160px}
 .card-shell .rank-reveal-style-flash::after {background:linear-gradient(105deg,transparent,#fff,transparent);animation-duration:.82s}
-.card-shell .rank-reveal-style-burst::after {background:repeating-conic-gradient(#ffffff4f 0 3deg, transparent 3deg 14deg);animation:ride-burst 2.8s ease-out both}
+.card-shell .rank-reveal-style-burst::after {
+ inset:91px auto auto 50%;width:130%;height:auto;aspect-ratio:1;translate:-50% -50%;
+ border:0;box-shadow:none;transform-origin:center;
+ background:radial-gradient(circle,white 0%,var(--signal) 6%,transparent 31%),
+ repeating-conic-gradient(from 5deg,#ffffffa8 0deg 1deg,transparent 2deg 9deg,var(--signal) 10deg 12deg,transparent 13deg 21deg);
+ mask-image:radial-gradient(circle,#000 4%,#0009 31%,transparent 69%);
+ animation:ride-burst 2.95s cubic-bezier(.15,.65,.35,1) both;
+}
 .card-shell .rank-reveal-style-chrome::after {background:linear-gradient(115deg,transparent 12%,#96b9e3 35%,#fff 38%,#48556f 40%,transparent 60%);animation-duration:2s}
 .card-shell .rank-reveal-style-aurora::after {background:linear-gradient(120deg,transparent,#13fcca85,#86a4ffaa,#ff70db77,transparent);animation-duration:3s}
-.card-shell .rank-reveal-style-starlight .rank-reveal-stars span {animation:ride-spark 1.25s ease-in-out infinite alternate; filter:none}
+.card-shell .rank-reveal-style-starlight .rank-reveal-stars span {animation-name:ride-spark;animation-duration:1.25s;animation-iteration-count:infinite;animation-direction:alternate; filter:none}
 .card-shell .rank-reveal-style-starlight .rank-reveal-stars span:nth-child(2n) {animation-delay:-.68s}
-.card-shell .rank-reveal-style-meteor .rank-reveal-meteors span {animation:ride-meteor 1.25s ease-in infinite; filter:none}
+.card-shell .rank-reveal-style-meteor .rank-reveal-meteors span {animation-name:ride-meteor;animation-timing-function:linear; filter:none}
 .card-shell .rank-reveal-style-meteor .rank-reveal-meteors span:nth-child(2n){animation-delay:-.6s}
-@keyframes ride-meteor {from{transform:translate(190px,-145px) rotate(-30deg)}to{transform:translate(-360px,180px) rotate(-30deg)}}
+@keyframes ride-meteor {from{opacity:0;transform:translate(0,90px) rotate(-14deg)}22%,78%{opacity:1}to{opacity:0;transform:translate(1020px,-120px) rotate(-14deg)}}
 @keyframes ride-spark {from{opacity:.25;transform:scale(.6)}to{opacity:1;transform:scale(1.5) rotate(90deg)}}
-@keyframes ride-burst {from{opacity:0;transform:scale(.2)}24%{opacity:.96}to{opacity:0;transform:scale(2) rotate(12deg)}}
+@keyframes ride-burst {0%{opacity:0;transform:scale(.08) rotate(-12deg)}18%{opacity:1}45%{transform:scale(.94) rotate(0deg);opacity:.82}85%{opacity:.52}100%{transform:scale(1.24) rotate(14deg);opacity:0}}
 @keyframes rise-in {from{opacity:0;transform:translateX(calc(-50% + var(--entry,0px))) translateY(22px)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes ride-emblem {from{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:.85}to{opacity:.45;transform:translate(-50%,-50%) scale(1.09)}}
 @keyframes ride-flow-wide {from{transform:translateX(-100%)}to{transform:translateX(100%)}}

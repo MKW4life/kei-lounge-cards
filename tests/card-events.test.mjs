@@ -63,9 +63,9 @@ test('Leaderboard movements and classes never trigger rank announcements', async
  h.start(player('Iron',520,100,'Low'));await h.flush();
  await h.tick(player('Iron',410,100,'High'));assert.equal(h.timers.has(20),false);
  await h.tick(player('Iron',405,140,'High'));h.timers.get(20)();
- assert.ok(h.states.some(s=>s?.kind==='win'&&s.text==='+40 MMR'));assert.equal(h.timers.has(1700),false);
- await h.tick(player('Copper',490,170,'Low'));h.timers.get(1700)();
+ assert.ok(h.states.some(s=>s?.kind==='win'&&s.text==='+40 MMR'));assert.equal(h.timers.has(3500),false);
+ await h.tick(player('Copper',490,170,'Low'));h.timers.get(3500)();
  assert.ok(h.states.some(s=>s?.kind==='rank-up'));
- await h.tick(player('Iron',250,130,'High'));h.timers.get(1700)();
+ await h.tick(player('Iron',250,130,'High'));h.timers.get(3500)();
  assert.ok(h.states.some(s=>s?.kind==='rank-down'));
 });
