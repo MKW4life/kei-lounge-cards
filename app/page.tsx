@@ -2644,9 +2644,17 @@ export default function Home() {
     if (!stage || !previewEffect) return;
     const rank = previewEffect === "rank-up" || previewEffect === "rank-down";
     let reveal = 0, finish = 0;
-    // Let the first frame paint before starting the CSS timeline and the timers.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
+    // Keep frame zero during cold font/layout work. Bound the wait on slow devices.
+    let last = performance.now(), steady = 0;
+    const deadline = last + 550;
+    const startWhenReady = () => {
+        const now = performance.now();
+        steady = now - last < 42 ? steady + 1 : 0;
+        last = now;
+        if (steady < (previewRun === 1 ? 4 : 2) && now < deadline) {
+          frame = requestAnimationFrame(startWhenReady);
+          return;
+        }
         stage.removeAttribute("data-preparing");
         if (rank) reveal = window.setTimeout(() => setPreviewRankRevealVisible(true), 2400);
         finish = window.setTimeout(() => {
@@ -2654,8 +2662,8 @@ export default function Home() {
           setPreviewRankRevealVisible(false);
           setPreviewScoreBump(null);
         }, rank ? 5500 : settings.rateStyle === "OFF" ? 2400 : 5000);
-      });
-    });
+    };
+    let frame = requestAnimationFrame(startWhenReady);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(reveal);
