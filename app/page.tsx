@@ -2644,26 +2644,30 @@ export default function Home() {
     if (!stage || !previewEffect) return;
     const rank = previewEffect === "rank-up" || previewEffect === "rank-down";
     let reveal = 0, finish = 0;
-    // Keep frame zero during cold font/layout work. Bound the wait on slow devices.
-    let last = performance.now(), steady = 0;
-    const deadline = last + 550;
-    const startWhenReady = () => {
-        const now = performance.now();
-        steady = now - last < 42 ? steady + 1 : 0;
-        last = now;
-        if (steady < (previewRun === 1 ? 4 : 2) && now < deadline) {
-          frame = requestAnimationFrame(startWhenReady);
-          return;
-        }
-        stage.removeAttribute("data-preparing");
-        if (rank) reveal = window.setTimeout(() => setPreviewRankRevealVisible(true), 2400);
-        finish = window.setTimeout(() => {
-          setPreviewEffect(null);
-          setPreviewRankRevealVisible(false);
-          setPreviewScoreBump(null);
-        }, rank ? 5500 : settings.rateStyle === "OFF" ? 2400 : 5000);
+    // The first visible composited frame can be slow. Advance the opening
+    // by at most two 60 Hz frames per paint, then hand it back to CSS.
+    const layers = stage.querySelectorAll(".ride, .ride-delta, .rank-announcement, .result-opening-fx");
+    const animations = Array.from(layers).flatMap(layer => layer.getAnimations({subtree:true}));
+    let last = performance.now(), elapsed = 0;
+    const advance = (now: number) => {
+      elapsed += Math.min(33, Math.max(0, now - last));
+      last = now;
+      if (animations.length && elapsed < 420) {
+        for (const animation of animations) animation.currentTime = elapsed;
+        frame = requestAnimationFrame(advance);
+        return;
+      }
+      stage.removeAttribute("data-preparing");
+      const offset = animations.length ? elapsed : 0;
+      if (rank) reveal = window.setTimeout(() => setPreviewRankRevealVisible(true), 2400 - offset);
+      const duration = rank ? 5500 : settings.rateStyle === "OFF" ? 2400 : 5000;
+      finish = window.setTimeout(() => {
+        setPreviewEffect(null);
+        setPreviewRankRevealVisible(false);
+        setPreviewScoreBump(null);
+      }, duration - offset);
     };
-    let frame = requestAnimationFrame(startWhenReady);
+    let frame = requestAnimationFrame(advance);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(reveal);
