@@ -266,3 +266,20 @@ body:not(.obs-transparent) {
 
 .builder-page .animation-buttons {display:flex; flex-wrap:wrap; gap:6px}
 .builder-page .animation-buttons button {width:auto; flex:auto; padding:9px 10px}
+
+.builder-page .preview-panel {container:card-tools / inline-size}
+.builder-page .preview-action-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.builder-page .preview-action-row .animation-buttons {display:grid;grid-template-columns:1fr 1fr 1fr 1.16fr 1.16fr;gap:5px}
+.builder-page .preview-history-controls {display:flex;flex-wrap:nowrap;gap:5px}
+.builder-page .preview-action-row button {min-width:0;white-space:nowrap;height:36px;padding:0 8px;font-size:12px;line-height:1.2}
+.builder-page .preview-action-row .preview-history-log {grid-column:1/-1}
+.builder-page .preview-history-log.is-empty {display:none}
+@container card-tools (max-width:560px){
+ .builder-page .preview-action-row {grid-template-columns:1fr;gap:6px}
+ .builder-page .preview-history-controls button {flex:1}
+ .builder-page .preview-action-row button {font-size:11px;padding:0 3px}
+}
+@container card-tools (max-width:375px){
+ .builder-page .preview-action-row .animation-buttons {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .builder-page .animation-buttons button:last-child {grid-column:1/-1}
+}

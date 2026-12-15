@@ -38,7 +38,6 @@ type ActiveRating = "MMR" | "LR";
 type RankEffectStyle =
   | "CLASSIC"
   | "FLASH"
-  | "SLIDE"
   | "BURST"
   | "STARLIGHT"
   | "METEOR"
@@ -830,10 +829,10 @@ function decodeDesignValue(key: keyof Settings, token: string) {
     }
 
     if (key === "rankEffectStyle") {
+      if (decoded.toUpperCase() === "SLIDE") return "CHROME" as never;
       return ([
         "CLASSIC",
         "FLASH",
-        "SLIDE",
         "BURST",
         "STARLIGHT",
         "METEOR",
@@ -1691,7 +1690,6 @@ export default function Home() {
 
   const startTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewEffectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewRankTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewRevealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const text = useCallback(
@@ -1884,9 +1882,6 @@ export default function Home() {
         clearTimeout(previewEffectTimer.current);
       }
 
-      if (previewRankTimer.current) {
-        clearTimeout(previewRankTimer.current);
-      }
 
       if (previewRevealTimer.current) {
         clearTimeout(previewRevealTimer.current);
@@ -2319,9 +2314,6 @@ export default function Home() {
       clearTimeout(previewEffectTimer.current);
     }
 
-    if (previewRankTimer.current) {
-      clearTimeout(previewRankTimer.current);
-    }
 
     if (previewRevealTimer.current) {
       clearTimeout(previewRevealTimer.current);
@@ -2338,36 +2330,25 @@ export default function Home() {
     setPreviewScoreBump(null);
 
     const isRankEffect = effect === "rank-up" || effect === "rank-down";
-    const scoreEffect: PreviewEffect =
-      effect === "rank-up" ? "win" : effect === "rank-down" ? "loss" : effect;
-    const scoreDiff = scoreEffect === "win" ? 100 : -100;
-
     startTimer.current = setTimeout(() => {
-      setPreviewEffect(scoreEffect);
+      setPreviewEffect(effect);
 
-      if (scoreEffect === "win" || scoreEffect === "loss") {
+      if (!isRankEffect) {
         setPreviewScoreBump({
           rating: previewActiveRating,
-          diff: scoreDiff,
+          diff: effect === "win" ? 100 : -100,
         });
         setPreviewScoreAnimationToken((prev) => prev + 1);
       }
     }, 20);
 
     if (isRankEffect) {
-      // First show the standalone RANK UP / RANK DOWN announcement.
-      previewRankTimer.current = setTimeout(() => {
-        setPreviewEffect(effect);
-        setPreviewRankRevealVisible(false);
-      }, (settings.rateStyle === "OFF" ? 1700 : 3500));
-
-      // After the announcement has been readable, start the selected reveal.
       previewRevealTimer.current = setTimeout(() => {
         setPreviewRankRevealVisible(true);
-      }, (settings.rateStyle === "OFF" ? 4100 : 5900));
+      }, 2400);
     }
 
-    const duration = isRankEffect ? (settings.rateStyle === "OFF" ? 7200 : 9000) : (settings.rateStyle === "OFF" ? 1800 : 3600);
+    const duration = isRankEffect ? 5500 : (settings.rateStyle === "OFF" ? 1800 : 3600);
 
     previewEffectTimer.current = setTimeout(() => {
       setPreviewEffect(null);
@@ -3149,7 +3130,7 @@ export default function Home() {
                   <option value="OFF">{text("Opening only", "前半演出のみ")}</option>
                 </select>
               </label>
-              <div className="design-subtitle">{text("Rank change effect", "ランク変動演出")}</div><label>{text("Rank Up / Down style", "Rank Up / Down演出")}<select value={settings.rankEffectStyle} onChange={(e) => update("rankEffectStyle", e.target.value as RankEffectStyle)}><option value="CLASSIC">{text("Classic reveal", "クラシック")}</option><option value="FLASH">{text("Light flash", "ライトフラッシュ")}</option><option value="SLIDE">{text("Side slide", "サイドスライド")}</option><option value="BURST">{text("Energy burst", "エナジーバースト")}</option><option value="STARLIGHT">{text("Starlight", "スターライト")}</option><option value="METEOR">{text("Meteor shower", "流星群")}</option><option value="CHROME">{text("Chrome reveal", "クローム・リビール")}</option><option value="AURORA">{text("Aurora sweep", "オーロラスイープ")}</option></select></label>
+              <div className="design-subtitle">{text("Rank change effect", "ランク変動演出")}</div><label>{text("Rank Up / Down style", "Rank Up / Down演出")}<select value={settings.rankEffectStyle} onChange={(e) => update("rankEffectStyle", e.target.value as RankEffectStyle)}><option value="CLASSIC">{text("Classic reveal", "クラシック")}</option><option value="FLASH">{text("Light flash", "ライトフラッシュ")}</option><option value="BURST">{text("Energy burst", "エナジーバースト")}</option><option value="STARLIGHT">{text("Starlight", "スターライト")}</option><option value="METEOR">{text("Meteor shower", "流星群")}</option><option value="CHROME">{text("Chrome reveal", "クローム・リビール")}</option><option value="AURORA">{text("Aurora sweep", "オーロラスイープ")}</option></select></label>
               <div className="design-subtitle">{text("MMR / LR switch effect", "MMR / LR切替演出")}</div><label>{text("Switch style", "切替演出")}<select value={settings.ratingSwitchEffectStyle} onChange={(e) => update("ratingSwitchEffectStyle", e.target.value as RatingSwitchEffectStyle)}><option value="WAVE">{text("Wave", "ウェーブ")}</option><option value="FADE">{text("Soft fade", "ソフトフェード")}</option><option value="SLIDE">{text("Slide in", "スライドイン")}</option><option value="PULSE">{text("Pulse", "パルス")}</option><option value="SWEEP">{text("Light sweep", "ライトスイープ")}</option><option value="GLITCH">{text("Digital glitch", "デジタルグリッチ")}</option><option value="SCAN">{text("Scanline", "スキャンライン")}</option></select></label>
               <div className="design-subtitle">{text("Effect color", "エフェクト色")}</div><div className="two-col"><label>{text("Effect color", "エフェクト色")}<input type="color" value={settings.ratingEffectColor} disabled={settings.ratingEffectUseMainColor} onChange={(e) => update("ratingEffectColor", e.target.value)} /></label><label className="checkbox-label"><input type="checkbox" checked={settings.ratingEffectUseMainColor} onChange={(e) => update("ratingEffectUseMainColor", e.target.checked)} />{text("Use border color", "枠線色を使用")}</label></div>
               <div className="design-subtitle">{text("Border", "枠線")}</div><div className="two-col"><label>{text("Border color", "枠線色")}<input type="color" value={settings.borderColor} onChange={(e) => update("borderColor", e.target.value)} /></label><label>{text("Animated border color", "枠線カラー")}<input type="color" value={settings.flowColor} onChange={(e) => update("flowColor", e.target.value)} /></label></div><OptionSlider label={text("Border speed", "枠線速度")} optionLabel={text("Border animation", "枠線")} checked={settings.flowEnabled} onCheckedChange={(checked) => update("flowEnabled", checked)} value={settings.flowSpeed} min={0} max={100} disabled={!settings.flowEnabled} onChange={(v) => update("flowSpeed", v)} /><MappedSlider label={text("Border length", "枠線長さ")} value={settings.flowLength} minValue={1} maxValue={96} disabled={!settings.flowEnabled} onChange={(v) => update("flowLength", v)} />

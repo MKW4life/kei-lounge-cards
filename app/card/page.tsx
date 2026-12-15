@@ -89,11 +89,11 @@ function labelShape(value: string): "ROUNDED" | "STAR" | "HEART" {
 
 function rankEffectStyle(
   value: string
-): "CLASSIC" | "FLASH" | "SLIDE" | "BURST" | "STARLIGHT" | "METEOR" | "CHROME" | "AURORA" {
+): "CLASSIC" | "FLASH" | "BURST" | "STARLIGHT" | "METEOR" | "CHROME" | "AURORA" {
   const style = value.toUpperCase();
+  if (style === "SLIDE") return "CHROME";
   if (
     style === "FLASH" ||
-    style === "SLIDE" ||
     style === "BURST" ||
     style === "STARLIGHT" ||
     style === "METEOR" ||
