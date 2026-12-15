@@ -8,6 +8,17 @@
 .ride,.ride-delta {display:grid;place-items:center;color:white;font-family:Arial,sans-serif}
 .ride {background:radial-gradient(ellipse at 45% 120%,color-mix(in srgb,var(--signal) 50%,#050916),#070b15 80%); animation:ride-hold 2.32s both}
 .ride-title {font:bold italic 40px Arial;letter-spacing:-1px;z-index:3;text-shadow:0 3px 10px #000;animation:ride-read 2.22s both}
+.card-shell .result-opening-throttle {
+  --signal:#72ffc6;
+  display:flex;align-items:center;justify-content:flex-start;
+  background:linear-gradient(100deg,#080a10 20%,#100f17ed 67%,#0d0b10cc)!important;
+  animation:ride-hold 2.32s both;
+}
+.card-shell .result-opening-throttle.is-loss {--signal:#ff738a}
+.card-shell .result-opening-throttle .ride-title {margin-left:9%;white-space:nowrap;color:white}
+.card-shell .result-opening-throttle .tachometer {animation-duration:2.32s}
+.card-shell.compact-mode .result-opening-throttle .ride-title {margin-left:6%;font-size:22px}
+.card-shell.compact-mode .result-opening-throttle .tachometer {width:240px;height:240px;right:-45px;top:82%}
 .ride-title span {color:var(--signal);margin-right:10px}
 .ride-track {position:absolute;inset:0;background:repeating-linear-gradient(118deg,transparent 0 20px,#ffffff0c 20px 22px);animation:ride-flow 2.32s linear both}
 .ride i {position:absolute;top:var(--y);left:0;width:26%;height:3px;background:linear-gradient(90deg,transparent,var(--signal));animation:ride-pass .78s cubic-bezier(.27,.45,.48,.85) calc(var(--i)*.064s) both}

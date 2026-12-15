@@ -18,11 +18,13 @@ export default function ResultOpeningEffect({kind, style, delta, rateStyle}: {
   rateStyle: "SPLIT" | "TICKER" | "OFF";
 }) {
   const up = kind === "win";
+  const title = <div className="ride-title"><span>{up ? "▲" : "▼"}</span>RATE {up ? "UP" : "DOWN"}</div>;
   const theme = style === "SKY" ? "NEONRUSH" : style === "REINCARNATION" ? "SHOCKWAVE" : style;
   return <>
     {theme === "THROTTLE" ? (
       <div className={"result-opening-fx result-opening-throttle " + (up ? "is-win" : "is-loss")} aria-hidden="true">
           <div className="speed-fx-scrim" />
+          {title}
           <div className="tachometer" aria-hidden="true">
             <div className="tachometer-dial" />
             <div className="tachometer-needle" />
@@ -49,7 +51,7 @@ export default function ResultOpeningEffect({kind, style, delta, rateStyle}: {
           <i key={i} style={{"--i":i, "--y":(i * 37 % 79) + 6 + "%", "--tilt":(i%5-2)*13+"deg"} as CSSProperties}>
             {theme === "CARDS" ? ["A♠","K♥","Q♣","J♦"][i%4] : theme === "STARSTRUCK" ? "✦" : ""}
           </i>)}
-        <div className="ride-title"><span>{up ? "▲" : "▼"}</span>RATE {up ? "UP" : "DOWN"}</div>
+        {title}
       </div>
     )}
     {rateStyle !== "OFF" && <div aria-hidden="true" className={"ride-delta ride-" + rateStyle} data-direction={kind}>
