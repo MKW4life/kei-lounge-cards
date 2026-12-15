@@ -1688,9 +1688,7 @@ export default function Home() {
   );
 
 
-  const startTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewEffectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewRevealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [previewRun, setPreviewRun] = useState(0);
 
   const text = useCallback(
     (en: string, jp: string) => (uiLanguage === "JP" ? jp : en),
@@ -1875,19 +1873,7 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [settings.ratingMode, settings.ratingSwitchSeconds]);
 
-  useEffect(() => {
-    return () => {
-      if (startTimer.current) clearTimeout(startTimer.current);
-    if (previewEffectTimer.current) {
-        clearTimeout(previewEffectTimer.current);
-      }
 
-
-      if (previewRevealTimer.current) {
-        clearTimeout(previewRevealTimer.current);
-      }
-    };
-  }, []);
 
   const pushUndoSnapshot = useCallback((snapshot: Settings) => {
     const lastSnapshot = undoStackRef.current[undoStackRef.current.length - 1];
@@ -2308,53 +2294,16 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [fetchPlayerData, settings.loungeName, settings.mode]);
 
-  function clearPreviewTimers() {
-    if (startTimer.current) clearTimeout(startTimer.current);
-    if (previewEffectTimer.current) {
-      clearTimeout(previewEffectTimer.current);
-    }
-
-
-    if (previewRevealTimer.current) {
-      clearTimeout(previewRevealTimer.current);
-    }
-  }
-
   function triggerPreviewEffect(effect: PreviewEffect) {
     if (!effect) return;
-
-    clearPreviewTimers();
-
-    setPreviewEffect(null);
+    stageRef.current?.setAttribute("data-preparing", "");
+    setPreviewRun(prev => prev + 1);
+    setPreviewEffect(effect);
     setPreviewRankRevealVisible(false);
-    setPreviewScoreBump(null);
-
-    const isRankEffect = effect === "rank-up" || effect === "rank-down";
-    startTimer.current = setTimeout(() => {
-      setPreviewEffect(effect);
-
-      if (!isRankEffect) {
-        setPreviewScoreBump({
-          rating: previewActiveRating,
-          diff: effect === "win" ? 100 : -100,
-        });
-        setPreviewScoreAnimationToken((prev) => prev + 1);
-      }
-    }, 20);
-
-    if (isRankEffect) {
-      previewRevealTimer.current = setTimeout(() => {
-        setPreviewRankRevealVisible(true);
-      }, 2400);
-    }
-
-    const duration = isRankEffect ? 5500 : (settings.rateStyle === "OFF" ? 1800 : 3600);
-
-    previewEffectTimer.current = setTimeout(() => {
-      setPreviewEffect(null);
-      setPreviewRankRevealVisible(false);
-      setPreviewScoreBump(null);
-    }, duration);
+    if (effect === "win" || effect === "loss") {
+      setPreviewScoreBump({rating: previewActiveRating, diff: effect === "win" ? 100 : -100});
+      setPreviewScoreAnimationToken(prev => prev + 1);
+    } else setPreviewScoreBump(null);
   }
 
   const cardUrl = useMemo(() => {
@@ -2692,6 +2641,29 @@ export default function Home() {
   const stageRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const stage = stageRef.current;
+    if (!stage || !previewEffect) return;
+    const rank = previewEffect === "rank-up" || previewEffect === "rank-down";
+    let reveal = 0, finish = 0;
+    // Let the first frame paint before starting the CSS timeline and the timers.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        stage.removeAttribute("data-preparing");
+        if (rank) reveal = window.setTimeout(() => setPreviewRankRevealVisible(true), 2400);
+        finish = window.setTimeout(() => {
+          setPreviewEffect(null);
+          setPreviewRankRevealVisible(false);
+          setPreviewScoreBump(null);
+        }, rank ? 5500 : settings.rateStyle === "OFF" ? 2400 : 5000);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(reveal);
+      clearTimeout(finish);
+    };
+  }, [previewEffect, previewRun, settings.rateStyle]);
+  useEffect(() => {
+    const stage = stageRef.current;
     if (!stage) return;
     const cardWidth = settings.layoutMode === "COMPACT" ? 380 : 650;
     const observer = new ResizeObserver(([entry]) => {
@@ -2739,7 +2711,7 @@ export default function Home() {
 
       <div className="builder-layout">
         <section className="panel settings-panel">
-          <details className="basic-settings-group" open>
+          <details className="basic-settings-group">
             <summary>{text("Basic", "基本設定")}</summary>
             <div className="basic-settings-body">
               <div className="layout-mode-control">
@@ -2890,7 +2862,7 @@ export default function Home() {
             <h2>{text("Design", "デザイン")}</h2>
           </div>
 
-          <details className="design-group" open>
+          <details className="design-group">
             <summary>
               <span className="summary-copy">
                 <span className="summary-title">{text("Card / Global", "カード / 全体")}</span>
@@ -2914,7 +2886,7 @@ export default function Home() {
             </div>
           </details>
 
-          <details className="design-group" open>
+          <details className="design-group">
             <summary>
               <span className="summary-copy">
                 <span className="summary-title">{text("Main Text Style", "メイン文字スタイル")}</span>
@@ -3143,6 +3115,7 @@ export default function Home() {
 
           <div ref={stageRef} className={`preview-stage ${settings.layoutMode === "COMPACT" ? "compact-preview-stage" : ""}`}>
             <Card
+              previewRun={previewRun}
               settings={settings}
               effect={previewEffect}
               rankRevealVisible={previewRankRevealVisible}
@@ -3605,6 +3578,7 @@ function OptionSlider(props: {
 }
 
 function Card({
+  previewRun,
   settings,
   effect,
   rankRevealVisible,
@@ -3621,6 +3595,7 @@ function Card({
   activeMode: ActiveMode;
   activeRating: ActiveRating;
   previewScoreBump: PreviewScoreBump;
+  previewRun: number;
   previewScoreAnimationToken: number;
   previewSwitchAnimationToken: number;
   rankOrder: RankEntry[];
@@ -3896,7 +3871,7 @@ function Card({
       )}
 
       {(effect === "win" || effect === "loss") && (
-        <ResultOpeningEffect kind={effect} style={settings.resultEffectStyle} rateStyle={settings.rateStyle} delta={(effect === "win" ? "+100 " : "-100 ") + activeRating} />
+        <ResultOpeningEffect key={previewRun} kind={effect} style={settings.resultEffectStyle} rateStyle={settings.rateStyle} delta={(effect === "win" ? "+100 " : "-100 ") + activeRating} />
       )}
 
       {settings.showRate && (
@@ -3993,7 +3968,7 @@ function Card({
 
       {(effect === "rank-up" || effect === "rank-down") &&
         !rankRevealVisible && (
-          <div className={`effect-burst rank-announcement ${effect}`} style={{ letterSpacing: `${(settings.rankTextSpacing ?? 0) / 100}em` }}>
+          <div key={previewRun} className={`effect-burst rank-announcement ${effect}`} style={{ letterSpacing: `${(settings.rankTextSpacing ?? 0) / 100}em` }}>
             {effect === "rank-up" ? "RANK UP" : "RANK DOWN"}
           </div>
         )}

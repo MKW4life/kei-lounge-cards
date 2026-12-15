@@ -6,10 +6,10 @@
 }
 [data-direction=loss], .card-shell .rank-down:is(.rank-reveal,.rank-announcement) { --signal:#ff738a }
 .ride,.ride-delta {display:grid;place-items:center;color:white;font-family:Arial,sans-serif}
-.ride {background:radial-gradient(ellipse at 45% 120%,color-mix(in srgb,var(--signal) 50%,#050916),#070b15 80%); animation:ride-stage 1.55s both}
-.ride-title {font:bold italic 40px Arial;letter-spacing:-1px;z-index:3;text-shadow:0 3px 10px #000;animation:ride-lock 1.34s both}
+.ride {background:radial-gradient(ellipse at 45% 120%,color-mix(in srgb,var(--signal) 50%,#050916),#070b15 80%); animation:ride-hold 2.32s both}
+.ride-title {font:bold italic 40px Arial;letter-spacing:-1px;z-index:3;text-shadow:0 3px 10px #000;animation:ride-read 2.22s both}
 .ride-title span {color:var(--signal);margin-right:10px}
-.ride-track {position:absolute;inset:0;background:repeating-linear-gradient(118deg,transparent 0 20px,#ffffff0c 20px 22px);animation:ride-flow 1.7s linear both}
+.ride-track {position:absolute;inset:0;background:repeating-linear-gradient(118deg,transparent 0 20px,#ffffff0c 20px 22px);animation:ride-flow 2.32s linear both}
 .ride i {position:absolute;top:var(--y);left:0;width:26%;height:3px;background:linear-gradient(90deg,transparent,var(--signal));animation:ride-pass .78s cubic-bezier(.27,.45,.48,.85) calc(var(--i)*.064s) both}
 .ride[data-direction=loss] i {animation-direction:reverse}
 .ride-NEONRUSH {background:linear-gradient(150deg,#08162e,#252067 42%,#0b0b1b)}
@@ -22,11 +22,11 @@
 .ride-CARDS i:nth-child(2n) {color:#cb223b}
 .ride-CARDS .ride-title,.ride-STARSTRUCK .ride-title {background:#080913df;border-radius:40px;padding:8px 22px}
 .ride-SHOCKWAVE i {width:140px;height:140px;top:50%;left:50%;border:4px solid var(--signal);box-shadow:0 0 12px var(--signal);border-radius:50%;background:none;animation:ride-ring .99s ease-out calc(var(--i)*.18s) both}
-.ride-delta {z-index:1002; animation:ride-hold 2.8s .67s both; background:linear-gradient(110deg,#090b16,#101720 45%,#080b0f)}
-.ride-delta strong {font:bold italic 47px Arial;color:var(--signal);animation:ride-read 2.72s .72s both;z-index:1}
-.ride-delta::before,.ride-delta::after {content:"";position:absolute;inset:0 77% 0 -5%;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--signal) 0 10px,transparent 10px 19px);animation:ride-split 2.75s .68s both}
+.ride-delta {z-index:1002; animation:ride-hold 2.8s 2.07s both; background:linear-gradient(110deg,#090b16,#101720 45%,#080b0f)}
+.ride-delta strong {font:bold italic 47px Arial;color:var(--signal);animation:ride-read 2.72s 2.12s both;z-index:1}
+.ride-delta::before,.ride-delta::after {content:"";position:absolute;inset:0 77% 0 -5%;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--signal) 0 10px,transparent 10px 19px);animation:ride-split 2.75s 2.08s both}
 .ride-delta::after {inset:0 -5% 0 77%;--from:100%}
-.ride-TICKER::before,.ride-TICKER::after {inset:13% 8% auto; height:12%;background:repeating-linear-gradient(90deg,var(--signal) 0 3px,transparent 3px 10px);animation:ride-meter .88s .7s both;transform-origin:left}
+.ride-TICKER::before,.ride-TICKER::after {inset:13% 8% auto; height:12%;background:repeating-linear-gradient(90deg,var(--signal) 0 3px,transparent 3px 10px);animation:ride-meter .88s 2.1s both;transform-origin:left}
 .ride-TICKER::after {top:auto;bottom:13%;transform-origin:right}
 .compact-mode .ride-delta strong {font-size:31px}
 .compact-mode .ride-title {font-size:30px}
@@ -88,3 +88,8 @@
  .ride i,.ride-track,.ride-delta::before,.ride-delta::after,.card-shell .rank-reveal::after,.rank-reveal-stars,.rank-reveal-meteors {display:none!important}
  .ride-title,.ride-delta strong,.card-shell .rank-announcement::before,.card-shell .rank-announcement::after {animation:none}
 }
+
+.preview-stage[data-preparing] :is(.ride,.ride-delta,.rank-announcement,.result-opening-fx),
+.preview-stage[data-preparing] :is(.ride,.ride-delta,.result-opening-fx) *,
+.preview-stage[data-preparing] :is(.ride-delta,.rank-announcement)::before,
+.preview-stage[data-preparing] :is(.ride-delta,.rank-announcement)::after { animation-play-state:paused!important }
