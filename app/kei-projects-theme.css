@@ -283,3 +283,13 @@ body:not(.obs-transparent) {
  .builder-page .preview-action-row .animation-buttons {grid-template-columns:repeat(2,minmax(0,1fr))}
  .builder-page .animation-buttons button:last-child {grid-column:1/-1}
 }
+
+@media(max-width:620px){
+ .builder-page .preview-action-row {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .builder-page .preview-action-row :is(.animation-buttons,.preview-history-controls){display:contents}
+ .builder-page .preview-action-row button {font-size:11px;padding:0 2px}
+ .builder-page .preview-action-row .animation-buttons button:last-child {grid-column:span 2}
+}
+@media(max-width:340px){
+ .builder-page .preview-action-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
